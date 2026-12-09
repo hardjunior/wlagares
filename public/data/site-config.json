@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "updatedAt": "2026-12-08T16:45:00Z",
+  "updatedAt": "2026-12-09T19:46:28.254Z",
   "brand": {
     "name": "WL Lagares",
     "legalName": "WL Lagares — Empresa Prestadora de Serviço (Wellington Lagares Unipessoal)",
@@ -138,23 +138,6 @@
       "billingModel": "Por serviço ou turno combinado",
       "image": "/images/ops/contentor-hapag-cais.jpg",
       "imageAlt": "Contentor marítimo Hapag-Lloyd posicionado em plataforma logística para operação"
-    },
-    {
-      "id": "reforco",
-      "code": "04",
-      "shortTitle": "Reforço de Picos & Equipas",
-      "title": "Reforço Operacional para Picos de Armazém e Expedição",
-      "summary": "Apoio imediato para suprir faltas de pessoal, campanhas sazonais ou descargas simultâneas sem encargos fixos.",
-      "description": "Quando o volume de encomendas dispara ou a sua equipa sofre uma ausência inesperada, a WL Lagares fornece mão de obra operacional pronta a trabalhar no próprio dia ou no turno seguinte, com contacto direto e sem processos demorados.",
-      "highlights": [
-        "Resposta ágil a faltas imprevistas e picos sazonais de expedição",
-        "Triagem, reembalamento e preparação manual de mercadorias",
-        "Horários alargados para fechar expedições do dia sem atrasos",
-        "Contacto direto com a coordenação da WL Lagares"
-      ],
-      "billingModel": "À hora ou por projeto",
-      "image": "/images/ops/equipa-organizacao-caixas.jpg",
-      "imageAlt": "Operacionais da WL Lagares com coletes de alta visibilidade a organizar caixas"
     }
   ],
   "process": [
