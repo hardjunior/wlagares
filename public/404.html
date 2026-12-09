@@ -9,6 +9,8 @@
         var p = window.location.pathname;
         if (p === '/dash-admin' || p.indexOf('/dash-admin') === 0) {
           window.location.replace('/dash-admin/');
+        } else if (p === '/servicos' || p.indexOf('/servicos') === 0) {
+          window.location.replace('/servicos/');
         } else {
           window.location.replace('/');
         }

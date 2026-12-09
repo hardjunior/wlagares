@@ -25,7 +25,11 @@ export const ServiceShowcase: React.FC<ServiceShowcaseProps> = ({ services, prim
             O que fazemos no terreno para manter a sua logística em movimento.
           </h2>
           <p className="mt-4 text-base text-ink-muted leading-relaxed">
-            Selecione uma frente operacional para ver como a equipa WL Lagares atua em cais, contentores e armazéns.
+            Selecione uma frente operacional para ver como a equipa WL Lagares atua em cais, contentores e armazéns, ou{' '}
+            <a href="/servicos/" className="font-semibold text-obsidian underline decoration-gold underline-offset-4 hover:text-amber-800">
+              consulte a página completa de Serviços e Modelos de Preço
+            </a>
+            .
           </p>
         </div>
 

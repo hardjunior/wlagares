@@ -10,6 +10,7 @@ export default defineConfig({
     rollupOptions: {
       input: {
         main: fileURLToPath(new URL('./index.html', import.meta.url)),
+        services: fileURLToPath(new URL('./servicos/index.html', import.meta.url)),
         admin: fileURLToPath(new URL('./dash-admin/index.html', import.meta.url)),
       },
     },

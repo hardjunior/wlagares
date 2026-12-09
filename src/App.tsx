@@ -9,6 +9,7 @@ import {
   MessageSquare,
   Quote,
   ArrowUpRight,
+  ArrowRight,
   CheckCircle2,
   Shield,
   Lock,
@@ -16,30 +17,38 @@ import {
   Facebook,
   Linkedin,
   Globe,
+  Package,
+  Truck,
+  Building2,
+  Factory,
 } from 'lucide-react';
-import { defaultSiteConfig } from './data/defaultSiteConfig';
 import { SiteConfig } from './types/site';
 import { loadPublishedSiteConfig } from './utils/siteStore';
 import { applySeoAndTracking, trackConversionEvent } from './utils/tracking';
+import { getInitialClientConfig } from './utils/initialConfig';
 import { BrandMark } from './components/BrandMark';
 import { DispatchSimulator } from './components/DispatchSimulator';
 import { ServiceShowcase } from './components/ServiceShowcase';
 import { OperationsGallery } from './components/OperationsGallery';
 import { LegalModal } from './components/LegalModal';
 
-export function App() {
-  const [config, setConfig] = useState<SiteConfig>(defaultSiteConfig);
+interface AppProps {
+  initialConfig?: SiteConfig;
+}
+
+export function App({ initialConfig }: AppProps) {
+  const [config, setConfig] = useState<SiteConfig>(() => initialConfig ?? getInitialClientConfig());
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [legalModal, setLegalModal] = useState<'privacy' | 'cookies' | null>(null);
-  const [cookieBannerDismissed, setCookieBannerDismissed] = useState<boolean>(() => {
-    try {
-      return localStorage.getItem('wl_cookies_accepted') === '1';
-    } catch {
-      return false;
-    }
-  });
+  const [cookieBannerDismissed, setCookieBannerDismissed] = useState<boolean>(true);
 
   useEffect(() => {
+    try {
+      setCookieBannerDismissed(localStorage.getItem('wl_cookies_accepted') === '1');
+    } catch {
+      setCookieBannerDismissed(false);
+    }
+    if (initialConfig) return;
     let mounted = true;
     loadPublishedSiteConfig().then(({ config: loaded }) => {
       if (!mounted) return;
@@ -49,11 +58,12 @@ export function App() {
     return () => {
       mounted = false;
     };
-  }, []);
+  }, [initialConfig]);
 
   useEffect(() => {
+    if (typeof document === 'undefined' || initialConfig) return;
     applySeoAndTracking(config);
-  }, [config]);
+  }, [config, initialConfig]);
 
   const cleanWhatsapp = (config.social.whatsappNumber || config.contact.phonePrimary).replace(
     /\D/g,
@@ -94,17 +104,17 @@ export function App() {
           </a>
 
           <nav className="hidden lg:flex items-center gap-7 text-sm font-medium text-alabaster/80">
-            <a href="#servicos" className="hover:text-gold transition">
-              Serviços
+            <a href="/servicos/" className="hover:text-gold transition">
+              Serviços e Preços
+            </a>
+            <a href="#para-quem" className="hover:text-gold transition">
+              Para Quem É
             </a>
             <a href="#operacao" className="hover:text-gold transition">
               Operação Real
             </a>
             <a href="#sobre" className="hover:text-gold transition">
               Sobre Nós
-            </a>
-            <a href="#testemunhos" className="hover:text-gold transition">
-              Testemunhos
             </a>
             <a href="#contactos" className="hover:text-gold transition">
               Contactos
@@ -140,7 +150,8 @@ export function App() {
         {mobileMenuOpen && (
           <div className="lg:hidden border-t border-white/10 bg-charcoal px-5 py-5 space-y-3">
             {[
-              { href: '#servicos', label: 'Serviços' },
+              { href: '/servicos/', label: 'Serviços e Preços' },
+              { href: '#para-quem', label: 'Para Quem É' },
               { href: '#operacao', label: 'Operação Real' },
               { href: '#sobre', label: 'Sobre Nós' },
               { href: '#testemunhos', label: 'Testemunhos' },
@@ -207,6 +218,12 @@ export function App() {
                   {config.brand.heroSubheadline}
                 </p>
 
+                <p className="max-w-2xl rounded-sm border-l-2 border-gold bg-charcoal/70 px-4 py-2.5 text-sm text-alabaster/90">
+                  <strong className="text-gold-light">Para quem é:</strong> Empresas de logística,
+                  armazéns, importadores, exportadores, transportadoras e distribuidores em Lisboa,
+                  Carregado e Ribatejo que precisam de equipas operacionais à hora ou por contentor.
+                </p>
+
                 <div className="flex flex-wrap items-center gap-3.5 pt-2">
                   <a
                     href={`tel:${config.contact.phonePrimary.replace(/\s+/g, '')}`}
@@ -226,6 +243,13 @@ export function App() {
                       {config.contact.phoneSecondary}
                     </a>
                   )}
+                  <a
+                    href="/servicos/"
+                    className="inline-flex items-center gap-2 rounded-sm border border-gold/40 bg-obsidian/70 px-4 py-3.5 text-sm font-semibold text-gold-light transition hover:bg-gold hover:text-obsidian"
+                  >
+                    Ver Serviços e Preços
+                    <ArrowRight className="h-4 w-4" />
+                  </a>
                 </div>
 
                 <div className="pt-3 flex flex-wrap gap-x-6 gap-y-2 text-xs text-alabaster/65">
@@ -266,6 +290,66 @@ export function App() {
                   <p className="text-xs text-alabaster/60 mt-0.5">{m.detail}</p>
                 </div>
               ))}
+            </div>
+          </div>
+        </section>
+
+        {/* PARA QUEM É (TARGET AUDIENCE B2B) */}
+        <section id="para-quem" className="py-14 sm:py-16 bg-white border-b border-stone-200">
+          <div className="mx-auto max-w-7xl px-5 sm:px-8">
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-[0.22em] text-gold">
+                  Para Quem Prestamos Serviços
+                </p>
+                <h2 className="mt-1.5 font-display text-2xl sm:text-3xl font-bold text-obsidian">
+                  Soluções B2B desenhadas para empresas com operação logística ativa.
+                </h2>
+              </div>
+              <a
+                href="/servicos/"
+                className="inline-flex items-center gap-1.5 text-sm font-bold text-obsidian hover:text-amber-700 shrink-0"
+              >
+                Ver ofertas e modelos de preço
+                <ArrowRight className="h-4 w-4" />
+              </a>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+              {[
+                {
+                  icon: Building2,
+                  title: 'Operadores Logísticos e Armazéns',
+                  desc: 'Para equipas de cais no Carregado, Azambuja e Grande Lisboa que precisam de reforço imediato em picos de expedição ou faltas de pessoal.',
+                },
+                {
+                  icon: Package,
+                  title: 'Importadores e Exportadores',
+                  desc: 'Para empresas que recebem ou expedem contentores marítimos de 20 e 40 pés (secos ou refrigerados) e precisam de descarga manual rápida.',
+                },
+                {
+                  icon: Truck,
+                  title: 'Transportadoras e Distribuidores',
+                  desc: 'Para resolver paletes tombadas dentro de camiões, separar caixas danificadas e acelerar descargas com mota elétrica.',
+                },
+                {
+                  icon: Factory,
+                  title: 'Indústria e Setor Agroalimentar',
+                  desc: 'Para operações que exigem paletização à hora, filmagem segura e etiquetagem rigorosa por lote e validade.',
+                },
+              ].map((aud) => {
+                const Icon = aud.icon;
+                return (
+                  <article
+                    key={aud.title}
+                    className="rounded-sm border border-stone-200 bg-alabaster/50 p-5"
+                  >
+                    <Icon className="h-5 w-5 text-gold mb-3" />
+                    <h3 className="font-display text-base font-bold text-obsidian">{aud.title}</h3>
+                    <p className="mt-1.5 text-sm text-ink-muted leading-relaxed">{aud.desc}</p>
+                  </article>
+                );
+              })}
             </div>
           </div>
         </section>
@@ -597,8 +681,14 @@ export function App() {
 
           <div className="md:col-span-3 space-y-2 text-xs">
             <p className="font-semibold uppercase tracking-wider text-alabaster mb-2">
-              Informação Legal
+              Navegação & Legal
             </p>
+            <a
+              href="/servicos/"
+              className="block text-gold-light hover:underline pb-1"
+            >
+              Serviços e Modelos de Preço
+            </a>
             <button
               type="button"
               onClick={() => setLegalModal('privacy')}
