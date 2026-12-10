@@ -1,4 +1,5 @@
 import { readFileSync, writeFileSync, existsSync, rmSync } from 'fs';
+import { execSync } from 'child_process';
 import { resolve } from 'path';
 import { pathToFileURL } from 'url';
 
@@ -167,7 +168,7 @@ if (existsSync(ssrDir)) {
   rmSync(ssrDir, { recursive: true, force: true });
 }
 
-// 3. robots.txt & sitemap.xml
+// 3. robots.txt & W3C-compliant sitemap.xml (per seo-sitemap standard)
 const robotsTxt = [
   'User-agent: *',
   seo.robotsIndex !== false ? 'Allow: /' : 'Disallow: /',
@@ -177,26 +178,95 @@ const robotsTxt = [
 ].join('\n');
 writeFileSync(distRobotsPath, robotsTxt, 'utf-8');
 
-const today = new Date().toISOString().split('T')[0];
-const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
+function getLatestIsoDate(paths, fallbackIso) {
+  let latestMs = Date.parse(fallbackIso || '') || 0;
+  for (const relPath of paths) {
+    try {
+      const out = execSync(`git log -1 --format="%cI" -- "${relPath}"`, {
+        cwd: root,
+        stdio: ['ignore', 'pipe', 'ignore'],
+      })
+        .toString()
+        .trim();
+      const ms = Date.parse(out);
+      if (!Number.isNaN(ms) && ms > latestMs) latestMs = ms;
+    } catch {
+      // git history unavailable, keep fallback
+    }
+  }
+  return new Date(latestMs || Date.now()).toISOString().replace(/\.\d{3}Z$/, 'Z');
+}
+
+function toAbsoluteHttpsUrl(pathOrUrl) {
+  if (!pathOrUrl) return null;
+  if (pathOrUrl.startsWith('data:')) return null;
+  const full = pathOrUrl.startsWith('http')
+    ? pathOrUrl
+    : `${siteUrl}${pathOrUrl.startsWith('/') ? '' : '/'}${pathOrUrl}`;
+  return full.replace(/^http:\/\//i, 'https://');
+}
+
+const homeImages = Array.from(
+  new Set(
+    [
+      brand.heroImage,
+      ...(config.gallery || []).map((g) => g.image),
+      ...(config.services || []).map((s) => s.image),
+    ]
+      .map(toAbsoluteHttpsUrl)
+      .filter(Boolean),
+  ),
+).slice(0, 1000);
+
+const servicesImages = Array.from(
+  new Set(
+    (config.services || [])
+      .map((s) => toAbsoluteHttpsUrl(s.image))
+      .filter(Boolean),
+  ),
+).slice(0, 1000);
+
+const homeLastmod = getLatestIsoDate(
+  ['src/App.tsx', 'src/components', 'public/data/site-config.json', 'index.html'],
+  config.updatedAt,
+);
+const servicesLastmod = getLatestIsoDate(
+  ['src/pages/ServicesPage.tsx', 'public/data/site-config.json', 'servicos/index.html'],
+  config.updatedAt,
+);
+
+const renderImageNodes = (urls) =>
+  urls
+    .map(
+      (imgUrl) => `    <image:image>
+      <image:loc>${esc(imgUrl)}</image:loc>
+    </image:image>`,
+    )
+    .join('\n');
+
+const sitemapEntries = seo.robotsIndex === false
+  ? ''
+  : `  <url>
     <loc>${esc(siteUrl)}/</loc>
-    <lastmod>${today}</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>1.0</priority>
+    <lastmod>${esc(homeLastmod)}</lastmod>
+${renderImageNodes(homeImages)}
   </url>
   <url>
     <loc>${esc(siteUrl)}/servicos/</loc>
-    <lastmod>${today}</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.9</priority>
-  </url>
+    <lastmod>${esc(servicesLastmod)}</lastmod>
+${renderImageNodes(servicesImages)}
+  </url>`;
+
+const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+${sitemapEntries}
 </urlset>
 `;
 writeFileSync(distSitemapPath, sitemapXml, 'utf-8');
+writeFileSync(resolve(root, 'public/sitemap.xml'), sitemapXml, 'utf-8');
 
 console.log(
-  '[postbuild-seo] Pre-rendered static HTML (no-JS readable) + SEO + sitemap for',
+  '[postbuild-seo] Pre-rendered static HTML (no-JS readable) + SEO + W3C sitemap for',
   siteUrl,
 );
